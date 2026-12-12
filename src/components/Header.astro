@@ -1,0 +1,62 @@
+---
+import { SITE } from '../site.config';
+
+const currentPath = Astro.url.pathname;
+---
+
+<div class="top-bar">
+  <div class="container top-bar-inner">
+    <div class="top-social" aria-label="Social links">
+      {SITE.social.instagram && (
+        <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        </a>
+      )}
+      {SITE.social.twitter && (
+        <a href={SITE.social.twitter} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" title="X / Twitter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+        </a>
+      )}
+      {SITE.social.facebook && (
+        <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+        </a>
+      )}
+      <a href="/rss.xml" aria-label="RSS Feed" title="RSS Feed">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+      </a>
+    </div>
+
+    <div class="lang-toggle" role="group" aria-label="Interface language">
+      <button type="button" data-set-lang="zh">中文</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-main">
+    <a href="/" class="site-brand">
+      <span class="site-title">
+        <span class="lang-zh">{SITE.title.zh}</span>
+        <span class="lang-en">{SITE.title.en}</span>
+      </span>
+      <span class="site-tagline">
+        <span class="lang-zh">{SITE.tagline.zh}</span>
+        <span class="lang-en">{SITE.tagline.en}</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary navigation">
+      {SITE.nav.map((item) => (
+        <a
+          href={item.href}
+          class={currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)) ? 'active' : ''}
+        >
+          <span class="lang-zh">{item.label.zh}</span>
+          <span class="lang-en">{item.label.en}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

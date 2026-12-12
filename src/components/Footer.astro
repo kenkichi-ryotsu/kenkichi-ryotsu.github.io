@@ -1,0 +1,26 @@
+---
+import { SITE } from '../site.config';
+import { UI } from '../i18n';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      &copy; {year}{' '}
+      <span class="lang-zh">{SITE.title.zh}</span>
+      <span class="lang-en">{SITE.title.en}</span>
+      {' '}· {UI.en.allRightsReserved}
+    </div>
+    <div class="footer-links">
+      {SITE.social.instagram && (
+        <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+      )}
+      {SITE.social.twitter && (
+        <a href={SITE.social.twitter} target="_blank" rel="noopener noreferrer">X</a>
+      )}
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+</footer>

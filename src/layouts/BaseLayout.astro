@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description.en } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title.en}` : `${SITE.title.en} · ${SITE.title.zh}`;
+---
+
+<!doctype html>
+<html lang="zh-Hant" data-lang={SITE.defaultLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title.en} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline define:vars={{ defaultLang: SITE.defaultLang }}>
+      (function () {
+        const saved = localStorage.getItem('blog-ui-lang');
+        const lang = saved === 'en' || saved === 'zh' ? saved : defaultLang;
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main class="page-body">
+      <div class="container layout-grid">
+        <div class="main-column">
+          <slot />
+        </div>
+        <Sidebar />
+      </div>
+    </main>
+    <Footer />
+
+    <script>
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-lang]');
+      function syncLangButtons(lang: string) {
+        buttons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.setLang === lang);
+        });
+      }
+      const initial = document.documentElement.getAttribute('data-lang') || 'zh';
+      syncLangButtons(initial);
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.setLang === 'en' ? 'en' : 'zh';
+          localStorage.setItem('blog-ui-lang', next);
+          document.documentElement.setAttribute('data-lang', next);
+          document.documentElement.setAttribute('lang', next === 'zh' ? 'zh-Hant' : 'en');
+          syncLangButtons(next);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+---
+import { SITE } from '../site.config';
+import { UI } from '../i18n';
+---
+
+<section class="post-section">
+  <div class="author-box">
+    <img src={SITE.author.avatar} alt={SITE.author.name} class="author-avatar" />
+    <div>
+      <h4 class="author-name">
+        <span class="lang-zh">{UI.zh.aboutAuthor} {SITE.author.name}</span>
+        <span class="lang-en">{UI.en.aboutAuthor} {SITE.author.name}</span>
+      </h4>
+      <p class="author-bio">
+        <span class="lang-zh">{SITE.author.bio.zh}</span>
+        <span class="lang-en">{SITE.author.bio.en}</span>
+      </p>
+      <a href="/" class="author-all-link">
+        <span class="lang-zh">{UI.zh.viewAllPosts}</span>
+        <span class="lang-en">{UI.en.viewAllPosts}</span>
+      </a>
+    </div>
+  </div>
+</section>

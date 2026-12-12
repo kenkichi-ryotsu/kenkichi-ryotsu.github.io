@@ -1,0 +1,41 @@
+---
+import { SITE } from '../site.config';
+import { UI } from '../i18n';
+
+const g = SITE.giscus;
+const isConfigured = Boolean(g.enabled && g.repo && g.repoId && g.categoryId);
+---
+
+{g.enabled && (
+  <section class="post-section" id="comments">
+    <h3 class="post-section-label">
+      <span class="lang-zh">{UI.zh.commentsTitle}</span>
+      <span class="lang-en">{UI.en.commentsTitle}</span>
+    </h3>
+
+    {isConfigured ? (
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={g.repo}
+        data-repo-id={g.repoId}
+        data-category={g.category}
+        data-category-id={g.categoryId}
+        data-mapping={g.mapping}
+        data-strict="0"
+        data-reactions-enabled={g.reactionsEnabled}
+        data-emit-metadata={g.emitMetadata}
+        data-input-position={g.inputPosition}
+        data-theme={g.theme}
+        data-lang={g.lang}
+        crossorigin="anonymous"
+        async
+      ></script>
+    ) : (
+      <div class="comments-placeholder">
+        <span class="lang-zh">{UI.zh.commentsSetupNote}</span>
+        <span class="lang-en">{UI.en.commentsSetupNote}</span>
+      </div>
+    )}
+  </section>
+)}

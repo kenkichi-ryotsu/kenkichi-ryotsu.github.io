@@ -1,0 +1,151 @@
+---
+import { SITE } from '../site.config';
+import { UI } from '../i18n';
+import { getPublishedPosts } from '../utils/posts';
+import SubscribeBox from './SubscribeBox.astro';
+
+const posts = await getPublishedPosts();
+const recentPosts = posts.slice(0, 6);
+
+// Collect unique categories with counts
+const categoryMap = new Map<string, { name: string; slug: string; count: number }>();
+for (const post of posts) {
+  const existing = categoryMap.get(post.data.categorySlug);
+  if (existing) {
+    existing.count += 1;
+  } else {
+    categoryMap.set(post.data.categorySlug, {
+      name: post.data.category,
+      slug: post.data.categorySlug,
+      count: 1,
+    });
+  }
+}
+const categories = Array.from(categoryMap.values());
+---
+
+<aside class="sidebar" aria-label="Sidebar">
+  <!-- Social Widget -->
+  <section class="widget">
+    <h3 class="widget-title">
+      <span class="lang-zh">{UI.zh.followMe}</span>
+      <span class="lang-en">{UI.en.followMe}</span>
+    </h3>
+    <div class="sidebar-social">
+      {SITE.social.facebook && (
+        <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+        </a>
+      )}
+      {SITE.social.twitter && (
+        <a href={SITE.social.twitter} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+        </a>
+      )}
+      {SITE.social.instagram && (
+        <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        </a>
+      )}
+      <a href="/rss.xml" aria-label="RSS Feed">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Newsletter Widget -->
+  <SubscribeBox />
+
+  <!-- Recent Posts Widget -->
+  <section class="widget">
+    <h3 class="widget-title">
+      <span class="lang-zh">{UI.zh.recentPosts}</span>
+      <span class="lang-en">{UI.en.recentPosts}</span>
+    </h3>
+    <ul class="recent-list">
+      {recentPosts.map((post) => (
+        <li>
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Search Widget -->
+  <section class="widget">
+    <h3 class="widget-title">
+      <span class="lang-zh">{UI.zh.searchTitle}</span>
+      <span class="lang-en">{UI.en.searchTitle}</span>
+    </h3>
+    <input
+      id="sidebar-search-input"
+      type="search"
+      class="search-input"
+      placeholder="Search / 搜尋..."
+      aria-label="Search posts"
+    />
+    <ul id="sidebar-search-results" class="search-results" aria-live="polite"></ul>
+  </section>
+
+  <!-- Categories Widget -->
+  {categories.length > 0 && (
+    <section class="widget">
+      <h3 class="widget-title">
+        <span class="lang-zh">{UI.zh.categories}</span>
+        <span class="lang-en">{UI.en.categories}</span>
+      </h3>
+      <div class="tag-list">
+        {categories.map((cat) => (
+          <a href={`/category/${cat.slug}`} class="tag-pill">
+            {cat.name} ({cat.count})
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</aside>
+
+<script>
+  const input = document.getElementById('sidebar-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('sidebar-search-results');
+  let searchIndex: Array<{ title: string; slug: string; excerpt: string; category: string; tags: string[] }> | null = null;
+
+  async function ensureIndex() {
+    if (searchIndex) return searchIndex;
+    try {
+      const res = await fetch('/search.json');
+      if (res.ok) {
+        searchIndex = await res.json();
+      }
+    } catch {
+      searchIndex = [];
+    }
+    return searchIndex || [];
+  }
+
+  if (input && resultsEl) {
+    input.addEventListener('input', async () => {
+      const query = input.value.trim().toLowerCase();
+      if (!query) {
+        resultsEl.innerHTML = '';
+        return;
+      }
+      const items = await ensureIndex();
+      const matches = items.filter((item) => {
+        const hay = `${item.title} ${item.excerpt} ${item.category} ${item.tags.join(' ')}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (matches.length === 0) {
+        const lang = document.documentElement.getAttribute('data-lang') || 'zh';
+        resultsEl.innerHTML = `<li style="color:#999;">${lang === 'en' ? 'No matching posts found.' : '找不到相符的文章。'}</li>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matches
+        .slice(0, 6)
+        .map((m) => `<li><a href="/posts/${m.slug}">${m.title}</a></li>`)
+        .join('');
+    });
+  }
+</script>

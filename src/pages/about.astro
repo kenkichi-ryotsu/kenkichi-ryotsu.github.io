@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthorBox from '../components/AuthorBox.astro';
+---
+
+<BaseLayout title="About">
+  <article>
+    <h1 class="post-title">
+      <span class="lang-zh">關於這個部落格</span>
+      <span class="lang-en">About This Journal</span>
+    </h1>
+
+    <div class="post-content">
+      <div class="lang-zh">
+        <p>
+          歡迎來到我的個人旅行日誌。這裡記錄著我走過的城市、搭乘過的長途鐵道、路邊偶然遇見的小餐館，以及每一次出發與回程的片刻記憶。
+        </p>
+        <p>
+          你可以在 <code>src/pages/about.astro</code> 與 <code>src/site.config.ts</code> 自由修改這段自我介紹、網站名稱與社群連結。
+        </p>
+      </div>
+
+      <div class="lang-en">
+        <p>
+          Welcome to my personal travel journal—a quiet corner of the web dedicated to recording past trips, scenic train rides, neighborhood walks, and memorable meals.
+        </p>
+        <p>
+          You can customize this page anytime in <code>src/pages/about.astro</code> and update your site name, bio, and social links in <code>src/site.config.ts</code>.
+        </p>
+      </div>
+    </div>
+
+    <AuthorBox />
+  </article>
+</BaseLayout>

@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
+import { UI } from '../../i18n';
+import { getPublishedPosts, formatDate } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const slugs = new Map<string, string>();
+  for (const p of posts) {
+    slugs.set(p.data.categorySlug, p.data.category);
+  }
+  return Array.from(slugs.entries()).map(([categorySlug, categoryName]) => ({
+    params: { category: categorySlug },
+    props: {
+      categoryName,
+      posts: posts.filter((p) => p.data.categorySlug === categorySlug),
+    },
+  }));
+}
+
+const { categoryName, posts } = Astro.props;
+---
+
+<BaseLayout title={categoryName}>
+  <div class="filter-bar">
+    <h1 class="filter-title">
+      <span class="lang-zh">{UI.zh.categoryLabel}：{categoryName}</span>
+      <span class="lang-en">{UI.en.categoryLabel}: {categoryName}</span>
+    </h1>
+  </div>
+
+  <div class="post-list">
+    {posts.map((post) => (
+      <article class="post-card">
+        {post.data.cover && (
+          <a href={`/posts/${post.id}`} class="post-card-cover">
+            <img src={post.data.cover} alt={post.data.title} loading="lazy" />
+          </a>
+        )}
+        <div class="post-meta">
+          <span>{SITE.author.name}</span>
+          <span>/</span>
+          <time datetime={post.data.date.toISOString()}>
+            <span class="lang-zh">{formatDate(post.data.date, 'zh')}</span>
+            <span class="lang-en">{formatDate(post.data.date, 'en')}</span>
+          </time>
+        </div>
+        <h2 class="post-card-title">
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+        </h2>
+        <p class="post-card-excerpt">{post.data.excerpt}</p>
+        <a href={`/posts/${post.id}`} class="read-more-link">
+          <span class="lang-zh">{UI.zh.readMore}</span>
+          <span class="lang-en">{UI.en.readMore}</span>
+        </a>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

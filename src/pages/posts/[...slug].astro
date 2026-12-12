@@ -1,0 +1,197 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AuthorBox from '../../components/AuthorBox.astro';
+import GiscusComments from '../../components/GiscusComments.astro';
+import { SITE } from '../../site.config';
+import { UI } from '../../i18n';
+import { getPublishedPosts, formatDate, estimateReadingMinutes } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+      allPosts: posts,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost, allPosts } = Astro.props;
+const { Content } = await render(post);
+const readingMinutes = estimateReadingMinutes(post.body);
+
+// Related posts: share at least one tag or same category, excluding self
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id)
+  .filter(
+    (p) =>
+      p.data.categorySlug === post.data.categorySlug ||
+      p.data.tags.some((t) => post.data.tags.includes(t))
+  )
+  .slice(0, 3);
+
+const postUrl = new URL(`/posts/${post.id}`, SITE.url).toString();
+const encodedUrl = encodeURIComponent(postUrl);
+const encodedTitle = encodeURIComponent(post.data.title);
+---
+
+<BaseLayout title={post.data.title} description={post.data.excerpt}>
+  <article>
+    {post.data.cover && (
+      <figure class="post-hero">
+        <img src={post.data.cover} alt={post.data.title} />
+        {post.data.coverCaption && <figcaption>{post.data.coverCaption}</figcaption>}
+      </figure>
+    )}
+
+    <div class="post-meta">
+      <span>{SITE.author.name}</span>
+      <span>/</span>
+      <time datetime={post.data.date.toISOString()}>
+        <span class="lang-zh">{formatDate(post.data.date, 'zh')}</span>
+        <span class="lang-en">{formatDate(post.data.date, 'en')}</span>
+      </time>
+      <span>/</span>
+      <a href={`/category/${post.data.categorySlug}`}>{post.data.category}</a>
+      <span>/</span>
+      <span>
+        {readingMinutes}{' '}
+        <span class="lang-zh">{UI.zh.minRead}</span>
+        <span class="lang-en">{UI.en.minRead}</span>
+      </span>
+    </div>
+
+    <h1 class="post-title">{post.data.title}</h1>
+
+    {post.data.translationSlug && (
+      <a href={`/posts/${post.data.translationSlug}`} class="translation-banner">
+        <span>🌐</span>
+        <span>{post.data.lang === 'zh' ? 'Read English version →' : '閱讀中文版 →'}</span>
+      </a>
+    )}
+
+    <div class="post-content">
+      <Content />
+    </div>
+
+    {/* Related Posts / 延伸閱讀 */}
+    {relatedPosts.length > 0 && (
+      <section class="post-section">
+        <h3 class="post-section-label">
+          <span class="lang-zh">{UI.zh.relatedPosts}</span>
+          <span class="lang-en">{UI.en.relatedPosts}</span>
+        </h3>
+        <ul class="related-list">
+          {relatedPosts.map((rel) => (
+            <li>
+              <a href={`/posts/${rel.id}`}>{rel.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {/* Tags */}
+    {post.data.tags.length > 0 && (
+      <section class="post-section">
+        <h3 class="post-section-label">
+          <span class="lang-zh">{UI.zh.tags}</span>
+          <span class="lang-en">{UI.en.tags}</span>
+        </h3>
+        <div class="tag-list">
+          {post.data.tags.map((tag) => (
+            <a href={`/tag/${encodeURIComponent(tag.toLowerCase())}`} class="tag-pill">
+              # {tag}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* Share Row */}
+    <section class="post-section">
+      <div class="share-row">
+        <span class="post-section-label" style="margin:0;">
+          <span class="lang-zh">{UI.zh.sharePost}</span>
+          <span class="lang-en">{UI.en.sharePost}</span>
+        </span>
+        <div class="share-links">
+          <a
+            href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            X
+          </a>
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            Facebook
+          </a>
+          <button type="button" class="share-btn" id="copy-link-btn">
+            <span class="lang-zh">{UI.zh.copyLink}</span>
+            <span class="lang-en">{UI.en.copyLink}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    {/* Author Bio Box */}
+    <AuthorBox />
+
+    {/* Prev / Next Navigation */}
+    {(prevPost || nextPost) && (
+      <nav class="post-section post-nav" aria-label="Post navigation">
+        <div class="post-nav-item prev">
+          {prevPost && (
+            <>
+              <span class="post-nav-dir">
+                ← <span class="lang-zh">{UI.zh.prevPost}</span><span class="lang-en">{UI.en.prevPost}</span>
+              </span>
+              <a href={`/posts/${prevPost.id}`} class="post-nav-title">{prevPost.data.title}</a>
+            </>
+          )}
+        </div>
+        <div class="post-nav-item next">
+          {nextPost && (
+            <>
+              <span class="post-nav-dir">
+                <span class="lang-zh">{UI.zh.nextPost}</span><span class="lang-en">{UI.en.nextPost}</span> →
+              </span>
+              <a href={`/posts/${nextPost.id}`} class="post-nav-title">{nextPost.data.title}</a>
+            </>
+          )}
+        </div>
+      </nav>
+    )}
+
+    {/* Comments (Giscus) */}
+    <GiscusComments />
+  </article>
+
+  <script>
+    const copyBtn = document.getElementById('copy-link-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          const original = copyBtn.innerHTML;
+          copyBtn.textContent = '✓';
+          setTimeout(() => {
+            copyBtn.innerHTML = original;
+          }, 1500);
+        } catch {
+          // ignore
+        }
+      });
+    }
+  </script>
+</BaseLayout>

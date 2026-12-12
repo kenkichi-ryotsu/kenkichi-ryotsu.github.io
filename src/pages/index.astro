@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { UI } from '../i18n';
+import { getPublishedPosts, formatDate } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout>
+  <div class="filter-bar">
+    <h1 class="filter-title">
+      <span class="lang-zh">旅行日誌</span>
+      <span class="lang-en">Travel Journal</span>
+    </h1>
+    <div class="filter-tabs" role="tablist" aria-label="Filter posts by language">
+      <button type="button" class="filter-tab active" data-filter="all">
+        <span class="lang-zh">{UI.zh.allPosts}</span>
+        <span class="lang-en">{UI.en.allPosts}</span>
+      </button>
+      <button type="button" class="filter-tab" data-filter="zh">{UI.zh.zhOnly}</button>
+      <button type="button" class="filter-tab" data-filter="en">{UI.en.enOnly}</button>
+    </div>
+  </div>
+
+  <div class="post-list" id="post-list">
+    {posts.map((post) => (
+      <article class="post-card" data-post-lang={post.data.lang}>
+        {post.data.cover && (
+          <a href={`/posts/${post.id}`} class="post-card-cover">
+            <img src={post.data.cover} alt={post.data.title} loading="lazy" />
+          </a>
+        )}
+        <div class="post-meta">
+          <span>{SITE.author.name}</span>
+          <span>/</span>
+          <time datetime={post.data.date.toISOString()}>
+            <span class="lang-zh">{formatDate(post.data.date, 'zh')}</span>
+            <span class="lang-en">{formatDate(post.data.date, 'en')}</span>
+          </time>
+          <span>/</span>
+          <a href={`/category/${post.data.categorySlug}`}>{post.data.category}</a>
+          <span class="lang-badge">
+            {post.data.lang === 'zh' ? '中文' : post.data.lang === 'en' ? 'EN' : '中文 / EN'}
+          </span>
+        </div>
+        <h2 class="post-card-title">
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+        </h2>
+        <p class="post-card-excerpt">{post.data.excerpt}</p>
+        <a href={`/posts/${post.id}`} class="read-more-link">
+          <span class="lang-zh">{UI.zh.readMore}</span>
+          <span class="lang-en">{UI.en.readMore}</span>
+        </a>
+      </article>
+    ))}
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+    const cards = document.querySelectorAll<HTMLElement>('.post-card');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.dataset.filter || 'all';
+        tabs.forEach((t) => t.classList.toggle('active', t === tab));
+        cards.forEach((card) => {
+          const postLang = card.dataset.postLang || 'zh';
+          const show = filter === 'all' || postLang === filter || postLang === 'bilingual';
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>
